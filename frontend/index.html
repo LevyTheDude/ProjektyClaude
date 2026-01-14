@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker - Synthwave</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h1>◆ HABITS ◆</h1>
+            </div>
+            <div class="nav-menu">
+                <button class="nav-btn active" data-view="dashboard">
+                    <span class="icon">⚡</span> Dashboard
+                </button>
+                <button class="nav-btn" data-view="habits">
+                    <span class="icon">📋</span> Moje Nawyki
+                </button>
+                <button class="nav-btn" data-view="stats">
+                    <span class="icon">📊</span> Statystyki
+                </button>
+                <button class="nav-btn" data-view="add">
+                    <span class="icon">➕</span> Nowy Nawyk
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content">
+            <!-- Dashboard View -->
+            <section id="dashboard" class="view active">
+                <div class="view-header">
+                    <h2>⚡ Dashboard</h2>
+                    <p class="date-display" id="dateDisplay"></p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalHabits">0</div>
+                        <div class="stat-label">Nawyki</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="todayCompletion">0%</div>
+                        <div class="stat-label">Dzisiaj</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="currentStreak">0</div>
+                        <div class="stat-label">Rekord</div>
+                    </div>
+                </div>
+
+                <div class="habits-today">
+                    <h3>🎯 Nawyki na dzisiaj</h3>
+                    <div id="todayHabits" class="habits-list">
+                        <!-- Dynamicznie dodawane nawyki -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Habits View -->
+            <section id="habits" class="view">
+                <div class="view-header">
+                    <h2>📋 Moje Nawyki</h2>
+                </div>
+
+                <div id="habitsList" class="habits-grid">
+                    <!-- Dynamicznie dodawane karty nawyków -->
+                </div>
+
+                <div id="emptyState" class="empty-state">
+                    <p>Brak nawyków. Stwórz swój pierwszy!</p>
+                </div>
+            </section>
+
+            <!-- Stats View -->
+            <section id="stats" class="view">
+                <div class="view-header">
+                    <h2>📊 Statystyki</h2>
+                </div>
+
+                <div class="stats-container">
+                    <div id="statsContent" class="stats-list">
+                        <!-- Dynamicznie dodawane statystyki -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Habit View -->
+            <section id="add" class="view">
+                <div class="view-header">
+                    <h2>➕ Nowy Nawyk</h2>
+                </div>
+
+                <form id="addHabitForm" class="form-container">
+                    <div class="form-group">
+                        <label for="habitName">Nazwa nawyku *</label>
+                        <input type="text" id="habitName" placeholder="np. Medytacja" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="habitDescription">Opis</label>
+                        <textarea id="habitDescription" placeholder="Dodaj opis (opcjonalnie)"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="habitCategory">Kategoria</label>
+                        <select id="habitCategory">
+                            <option value="Zdrowie">🏃 Zdrowie</option>
+                            <option value="Producktywność">💼 Produktywność</option>
+                            <option value="Rozwój">📚 Rozwój</option>
+                            <option value="Relaksacja">🧘 Relaksacja</option>
+                            <option value="Hobby">🎮 Hobby</option>
+                            <option value="Inne">📌 Inne</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="habitColor">Kolor</label>
+                        <div class="color-picker">
+                            <input type="radio" name="color" value="#ff006e" id="color1" checked>
+                            <label for="color1" style="background: #ff006e;"></label>
+
+                            <input type="radio" name="color" value="#00f5ff" id="color2">
+                            <label for="color2" style="background: #00f5ff;"></label>
+
+                            <input type="radio" name="color" value="#ffbe0b" id="color3">
+                            <label for="color3" style="background: #ffbe0b;"></label>
+
+                            <input type="radio" name="color" value="#8338ec" id="color4">
+                            <label for="color4" style="background: #8338ec;"></label>
+
+                            <input type="radio" name="color" value="#3a86ff" id="color5">
+                            <label for="color5" style="background: #3a86ff;"></label>
+
+                            <input type="radio" name="color" value="#06ffa5" id="color6">
+                            <label for="color6" style="background: #06ffa5;"></label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Dodaj Nawyk</button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal szczegółów nawyku -->
+    <div id="habitModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <div id="modalBody">
+                <!-- Dynamicznie dodawana zawartość -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
