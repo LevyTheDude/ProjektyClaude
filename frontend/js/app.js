@@ -185,7 +185,7 @@ function renderHabits() {
                     <div class="habit-category-badge">${habit.category}</div>
                 </div>
                 <div class="habit-actions">
-                    <button class="btn-small" onclick="editHabit(${habit.id})">✏️</button>
+                    <button class="btn-small" onclick="showEditForm(${habit.id})">✏️</button>
                     <button class="btn-small" onclick="deleteHabit(${habit.id})">🗑️</button>
                 </div>
             </div>
@@ -273,7 +273,17 @@ async function showHabitDetails(habitId) {
 
         const modalBody = document.getElementById('modalBody');
         modalBody.innerHTML = `
-            <h2 style="color: ${habit.color}; margin-bottom: 20px;">${habit.name}</h2>
+            <h2 style="color: ${habit.color}; margin-bottom: 10px;">${habit.name}</h2>
+            <div style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">
+                ${habit.category}
+            </div>
+
+            ${habit.description ? `
+            <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 3px solid ${habit.color};">
+                <h4 style="color: var(--secondary); margin-bottom: 10px; font-size: 14px;">📝 Opis</h4>
+                <p style="color: var(--text-primary); font-size: 14px; line-height: 1.5;">${habit.description}</p>
+            </div>
+            ` : ''}
 
             <div class="stat-card" style="background: none; border-color: ${habit.color}; margin-bottom: 20px;">
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
@@ -301,9 +311,14 @@ async function showHabitDetails(habitId) {
             <h4 style="color: var(--secondary); margin-bottom: 10px;">Kalendarz (ostatnie 30 dni)</h4>
             ${calendarHtml}
 
-            <button class="btn btn-primary" onclick="openMarkModal(${habitId})" style="width: 100%; margin-top: 20px;">
-                Zaznacz dziś ✓
-            </button>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="openMarkModal(${habitId})">
+                    Zaznacz dziś ✓
+                </button>
+                <button class="btn btn-secondary" onclick="editHabitFromModal(${habitId})">
+                    ✏️ Edytuj
+                </button>
+            </div>
         `;
 
         document.getElementById('habitModal').classList.add('active');
@@ -367,7 +382,130 @@ function openMarkModal(habitId) {
 }
 
 function editHabit(habitId) {
-    alert('Funkcja edycji będzie dostępna wkrótce! 🚀');
+    editHabitFromModal(habitId);
+}
+
+async function showEditForm(habitId) {
+    try {
+        const response = await fetch(`${API_URL}/habits/${habitId}`);
+        const habit = await response.json();
+        currentHabit = habit;
+        editHabitFromModal(habitId);
+    } catch (error) {
+        console.error('Error loading habit:', error);
+        alert('❌ Błąd podczas załadowania nawyku');
+    }
+}
+
+function editHabitFromModal(habitId) {
+    const habit = currentHabit || habits.find(h => h.id === habitId);
+    if (!habit) {
+        console.error('Habit not found:', habitId);
+        return;
+    }
+
+    const modalBody = document.getElementById('modalBody');
+    
+    modalBody.innerHTML = `
+        <button class="modal-close" onclick="closeModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; color: var(--text-primary); font-size: 28px; cursor: pointer;">&times;</button>
+        
+        <h2 style="color: ${habit.color}; margin-bottom: 20px;">✏️ Edytuj: ${habit.name}</h2>
+        
+        <form id="editHabitForm" class="form-container">
+            <div class="form-group">
+                <label for="editHabitName">Nazwa nawyku *</label>
+                <input type="text" id="editHabitName" value="${habit.name}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="editHabitDescription">Opis</label>
+                <textarea id="editHabitDescription">${habit.description || ''}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="editHabitCategory">Kategoria</label>
+                <select id="editHabitCategory">
+                    <option value="Zdrowie" ${habit.category === 'Zdrowie' ? 'selected' : ''}>🏃 Zdrowie</option>
+                    <option value="Producktywność" ${habit.category === 'Producktywność' ? 'selected' : ''}>💼 Produktywność</option>
+                    <option value="Rozwój" ${habit.category === 'Rozwój' ? 'selected' : ''}>📚 Rozwój</option>
+                    <option value="Relaksacja" ${habit.category === 'Relaksacja' ? 'selected' : ''}>🧘 Relaksacja</option>
+                    <option value="Hobby" ${habit.category === 'Hobby' ? 'selected' : ''}>🎮 Hobby</option>
+                    <option value="Inne" ${habit.category === 'Inne' ? 'selected' : ''}>📌 Inne</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Kolor</label>
+                <div class="color-picker">
+                    <input type="radio" name="editColor" value="#ff006e" id="editColor1" ${habit.color === '#ff006e' ? 'checked' : ''}>
+                    <label for="editColor1" style="background: #ff006e;"></label>
+
+                    <input type="radio" name="editColor" value="#00f5ff" id="editColor2" ${habit.color === '#00f5ff' ? 'checked' : ''}>
+                    <label for="editColor2" style="background: #00f5ff;"></label>
+
+                    <input type="radio" name="editColor" value="#ffbe0b" id="editColor3" ${habit.color === '#ffbe0b' ? 'checked' : ''}>
+                    <label for="editColor3" style="background: #ffbe0b;"></label>
+
+                    <input type="radio" name="editColor" value="#8338ec" id="editColor4" ${habit.color === '#8338ec' ? 'checked' : ''}>
+                    <label for="editColor4" style="background: #8338ec;"></label>
+
+                    <input type="radio" name="editColor" value="#3a86ff" id="editColor5" ${habit.color === '#3a86ff' ? 'checked' : ''}>
+                    <label for="editColor5" style="background: #3a86ff;"></label>
+
+                    <input type="radio" name="editColor" value="#06ffa5" id="editColor6" ${habit.color === '#06ffa5' ? 'checked' : ''}>
+                    <label for="editColor6" style="background: #06ffa5;"></label>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="btn btn-primary">💾 Zapisz zmiany</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Anuluj</button>
+            </div>
+        </form>
+    `;
+
+    document.getElementById('habitModal').classList.add('active');
+
+    // Setup form submission
+    setTimeout(() => {
+        const form = document.getElementById('editHabitForm');
+        if (form) {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const name = document.getElementById('editHabitName').value;
+                const description = document.getElementById('editHabitDescription').value;
+                const category = document.getElementById('editHabitCategory').value;
+                const color = document.querySelector('input[name="editColor"]:checked').value;
+
+                try {
+                    const response = await fetch(`${API_URL}/habits/${habitId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, description, category, color })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        loadHabits();
+                        loadDashboard();
+                        closeModal();
+                        alert('✅ Nawyk zaktualizowany!');
+                    } else {
+                        if (data.error) {
+                            alert('❌ Błąd: ' + data.error);
+                        } else {
+                            alert('❌ Błąd: Nie udało się zaktualizować nawyku');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error updating habit:', error);
+                    alert('❌ Błąd podczas aktualizacji nawyku: ' + error.message);
+                }
+            });
+        }
+    }, 0);
 }
 
 // ==================== STATS ====================

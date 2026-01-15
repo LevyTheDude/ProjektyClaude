@@ -79,12 +79,33 @@ class Database:
     def update_habit(self, habit_id, name=None, description=None, color=None, category=None):
         conn = self.get_connection()
         cursor = conn.cursor()
+        
+        # Get current habit to check if name is changing
+        cursor.execute('SELECT name FROM habits WHERE id = ?', (habit_id,))
+        current = cursor.fetchone()
+        if not current:
+            conn.close()
+            return None
+        
+        current_name = current['name']
+        
+        # Build update query dynamically
         updates = []
         params = []
         
-        if name:
+        # Only check UNIQUE constraint for name if it's actually changing
+        if name and name != current_name:
+            # Check if new name already exists
+            cursor.execute('SELECT id FROM habits WHERE name = ? AND id != ?', (name, habit_id))
+            if cursor.fetchone():
+                conn.close()
+                return None
             updates.append('name = ?')
             params.append(name)
+        elif name and name == current_name:
+            # Name is not changing, don't include it in update
+            pass
+        
         if description is not None:
             updates.append('description = ?')
             params.append(description)
